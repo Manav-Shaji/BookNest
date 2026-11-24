@@ -23,26 +23,28 @@ function Cart({ cart, onUpdateQuantity, onRemove }) {
           </Button>
         </div>
       ) : (
-        <Row className="g-4">
-          <Col lg={8}>
-            <p className="section-subtitle mb-3">
-              {totalQuantity} {totalQuantity === 1 ? "book" : "books"}{" "}
-              in your bag
-            </p>
-            {cart.map((item) => (
-              <CartItem
-                key={item.id}
-                item={item}
-                onUpdateQuantity={onUpdateQuantity}
-                onRemove={onRemove}
-              />
-            ))}
-          </Col>
+        <>
+          <p className="section-subtitle mb-3">
+            {totalQuantity} {totalQuantity === 1 ? "book" : "books"} in your bag
+          </p>
 
-          <Col lg={4}>
-            <CartSummary cart={cart} onContinueShopping={() => navigate("/")} />
-          </Col>
-        </Row>
+          <Row className="g-4 align-items-start">
+            <Col lg={8}>
+              {cart.map((item) => (
+                <CartItem
+                  key={item.id}
+                  item={item}
+                  onUpdateQuantity={onUpdateQuantity}
+                  onRemove={onRemove}
+                />
+              ))}
+            </Col>
+
+            <Col lg={4}>
+              <CartSummary cart={cart} onContinueShopping={() => navigate("/")} />
+            </Col>
+          </Row>
+        </>
       )}
     </Container>
   );

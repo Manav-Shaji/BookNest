@@ -10,9 +10,9 @@ function CartItem({ item, onUpdateQuantity, onRemove }) {
   };
 
   return (
-    <Card className="surface-card mb-3">
+    <Card className="surface-card cart-item mb-3">
       <Card.Body>
-        <div className="d-flex flex-column flex-sm-row gap-3 align-items-sm-center">
+        <div className="cart-item-layout">
           <img
             src={item.image}
             alt={`Cover of ${item.title}`}
@@ -21,7 +21,7 @@ function CartItem({ item, onUpdateQuantity, onRemove }) {
             decoding="async"
           />
 
-          <div className="flex-grow-1">
+          <div className="cart-item-details">
             <h2 className="h5">{item.title}</h2>
             <p className="text-muted mb-1">By {item.author}</p>
             <p className="mb-1">Price: {formatPrice(item.price)}</p>
@@ -30,7 +30,7 @@ function CartItem({ item, onUpdateQuantity, onRemove }) {
             </p>
           </div>
 
-          <div>
+          <div className="cart-item-actions">
             <div className="quantity-control d-flex align-items-center gap-2 mb-2">
               <Button
                 variant="outline-secondary"

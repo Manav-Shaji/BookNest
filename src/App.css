@@ -8,7 +8,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  padding: 0.8rem 0;
+  padding: 1.65rem 0;
   border-bottom: 1px solid rgba(36, 35, 31, 0.08);
   background: rgba(247, 244, 237, 0.94);
   backdrop-filter: blur(14px);
@@ -668,12 +668,13 @@
 }
 
 .page-shell {
-  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-top: 0;
   padding-bottom: 2rem;
 }
 
 .page-heading {
-  margin-bottom: 1.5rem;
+  margin-top: 0.25rem;
+  margin-bottom: 2.25rem;
   font-family: var(--serif);
   font-size: clamp(2.3rem, 5vw, 3.5rem);
   font-weight: 400;
@@ -755,10 +756,32 @@
   color: var(--muted);
 }
 
+.cart-item .card-body,
+.cart-summary .card-body {
+  padding: 1.25rem;
+}
+
+.cart-item-layout {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cart-item-details {
+  min-width: 0;
+}
+
+.cart-item-actions {
+  display: flex;
+  width: 8.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .cart-item-image {
-  width: 90px;
-  height: 120px;
-  flex: 0 0 auto;
+  width: 110px;
+  height: 145px;
   border-radius: 0.45rem;
   object-fit: cover;
 }
@@ -772,7 +795,10 @@
 
 .cart-summary {
   position: sticky;
-  top: 6rem;
+  top: 17rem;
+  width: 400px;
+  max-width: 100%;
+  margin-left: 0;
 }
 
 .cart-summary .btn {
@@ -794,7 +820,15 @@
 }
 
 .remove-button {
+  width: 100%;
   min-height: 44px;
+}
+
+@media (max-width: 991.98px) {
+  .cart-summary {
+    position: static;
+    width: 100%;
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -872,14 +906,32 @@
     height: 215px;
   }
 
+  .cart-item .card-body,
+  .cart-summary .card-body {
+    padding: 1rem;
+  }
+
+  .cart-item-layout {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .cart-item-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .cart-item-actions .quantity-control {
+    margin-bottom: 0 !important;
+  }
+
   .results-line {
     align-items: flex-start;
     flex-direction: column;
     gap: 0.15rem;
   }
 
-  .cart-item-image {
-    width: 76px;
-    height: 105px;
-  }
 }

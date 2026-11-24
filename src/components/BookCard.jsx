@@ -2,7 +2,6 @@ import { Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
 function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
-  // Format price in Indian Rupees
   const formatPrice = (price) => {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
@@ -11,7 +10,6 @@ function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
     }).format(price);
   };
 
-  // Check book stock
   const getStockStatus = () => {
     if (book.stock === 0) {
       return { label: "Unavailable", className: "unavailable" };
