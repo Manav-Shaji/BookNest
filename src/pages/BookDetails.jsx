@@ -1,9 +1,8 @@
 import { useParams, Link } from "react-router-dom";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 
-import books from "../data/books";
 
-function BookDetails({ onAddToCart }) {
+function BookDetails({ books, onAddToCart }) {
   const { id } = useParams();
 
   const book = books.find((item) => item.id === Number(id));

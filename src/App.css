@@ -824,6 +824,47 @@
   min-height: 44px;
 }
 
+:root[data-theme="dark"] .booknest-navbar {
+  border-color: var(--line);
+  background: rgba(25, 24, 21, 0.94);
+}
+
+:root[data-theme="dark"] .hero-panel {
+  border-color: var(--line);
+  background: linear-gradient(115deg, #302d27 5%, #29261f 100%);
+}
+
+:root[data-theme="dark"] .book-card,
+:root[data-theme="dark"] .surface-card,
+:root[data-theme="dark"] .filter-panel,
+:root[data-theme="dark"] .empty-results,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .cart-item,
+:root[data-theme="dark"] .cart-summary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line) !important;
+}
+
+:root[data-theme="dark"] .search-control,
+:root[data-theme="dark"] .filter-panel .form-control,
+:root[data-theme="dark"] .filter-panel .form-select,
+:root[data-theme="dark"] .sort-control,
+:root[data-theme="dark"] .auth-form input {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .profile-overview,
+:root[data-theme="dark"] .profile-shelf,
+:root[data-theme="dark"] .profile-book,
+:root[data-theme="dark"] .auth-form-panel {
+  background-color: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
 @media (max-width: 991.98px) {
   .cart-summary {
     position: static;

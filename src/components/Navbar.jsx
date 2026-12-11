@@ -3,9 +3,16 @@ import {
   Nav,
   Container,
 } from "react-bootstrap";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { toggleTheme } from "../redux/themeSlice.js";
+import { userLogout } from "../redux/userSlice.js";
 
 function Navbar({ cartCount }) {
+  const user = useSelector((state) => state.user.currentUser);
+  const theme = useSelector((state) => state.theme.mode);
+  const dispatch = useDispatch();
+
   return (
     <BootstrapNavbar expand="lg" className="booknest-navbar">
       <Container>
@@ -42,9 +49,46 @@ function Navbar({ cartCount }) {
             <Nav.Link
               as={Link}
               to="/cart"
-              aria-label={`Shopping bag, ${cartCount} ${cartCount === 1 ? "book" : "books"}`}>
-              Bag <span className="cart-count" aria-hidden="true">{cartCount}</span>
+              aria-label={`Shopping bag, ${cartCount} ${cartCount === 1 ? "book" : "books"}`}
+            >
+              Bag{" "}
+              <span className="cart-count" aria-hidden="true">
+                {cartCount}
+              </span>
             </Nav.Link>
+
+            <Nav.Link as={Link} to="/profile">
+              Profile
+            </Nav.Link>
+            {user?.role === "admin" && (
+              <Nav.Link as={Link} to="/admin">Manage books</Nav.Link>
+            )}
+            {user?.role === "admin" && (
+              <Nav.Link as={Link} to="/admin">Manage books</Nav.Link>
+            )}
+            <Nav.Link
+              as="button"
+              type="button"
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              onClick={() => dispatch(toggleTheme())}
+            >
+              {theme === "light" ? "Dark mode" : "Light mode"}
+            </Nav.Link>
+
+            {!user ? (
+              <Nav.Link as={Link} to="/auth" className="nav-sign-in">
+                Sign in
+              </Nav.Link>
+            ) : (
+              <Nav.Link
+                as="button"
+                type="button"
+                className="nav-sign-in"
+                onClick={() => dispatch(userLogout())}
+              >
+                Sign out
+              </Nav.Link>
+            )}
           </Nav>
         </BootstrapNavbar.Collapse>
       </Container>

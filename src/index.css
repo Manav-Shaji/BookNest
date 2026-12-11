@@ -81,3 +81,20 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #191815;
+  --paper-deep: #29261f;
+  --surface: #302d27;
+  --ink: #f7f2e9;
+  --muted: #c2bbad;
+  --line: #504a3f;
+  --accent: #d38b6d;
+  --accent-dark: #eea083;
+  --olive: #a7b28d;
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+  --bs-border-color: var(--line);
+  --bs-secondary-color: var(--muted);
+}

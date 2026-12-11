@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { Container } from "react-bootstrap";
 
-import books from "../data/books";
 import BookList from "../components/BookList";
 import SearchBar from "../components/SearchBar";
 import FilterPanel from "../components/FilterPanel";
 import SortDropdown from "../components/SortDropdown";
 import Wishlist from "../components/Wishlist";
 
-function Home({ wishlist, onToggleWishlist, onAddToCart, cartCount }) {
+function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
   const [searchTerm, setSearchTerm] = useState("");
 
   const [filters, setFilters] = useState({
