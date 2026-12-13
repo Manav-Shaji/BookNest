@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Link, Navigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { Link } from "react-router-dom";
 import { bookAdded, bookDeleted, bookUpdated } from "../redux/booksSlice.js";
 
 const bookFields = [
@@ -18,12 +18,9 @@ const bookFields = [
 ];
 
 function Admin({ books }) {
-  const user = useSelector((state) => state.user.currentUser);
   const dispatch = useDispatch();
   const [editingBook, setEditingBook] = useState(null);
   const [message, setMessage] = useState("");
-
-  if (!user || user.role !== "admin") return <Navigate to="/" replace />;
 
   const handleSubmit = (event) => {
     event.preventDefault();

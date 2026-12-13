@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { DEMO_ADMIN_EMAIL, userLogin, userRegister } from "../redux/userSlice.js";
 import "./Account.css";
 
@@ -42,6 +42,7 @@ function Auth() {
   const [mode, setMode] = useState("sign-in");
   const [feedback, setFeedback] = useState("");
   const isCreatingAccount = mode === "create-account";
+  const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const users = useSelector((state) => state.user.users);
@@ -84,7 +85,7 @@ function Auth() {
     }
 
     dispatch(userLogin({ fullName: account.fullName, email: account.email, role: account.role || "user" }));
-    navigate("/profile");
+    navigate(location.state?.from || "/");
   };
 
   return (

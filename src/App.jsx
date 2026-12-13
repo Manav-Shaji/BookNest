@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Container } from "react-bootstrap";
+import { ToastContainer, toast } from "react-toastify";
 import "./App.css";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
@@ -11,6 +12,9 @@ import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import { wishlistToggled } from "./redux/userSlice.js";
 import Admin from "./pages/Admin";
+import NotFound from "./pages/NotFound";
+import Protect from "./utils/Protect";
+import Unauthorized from "./pages/Unauthorized";
 
 const CART_STORAGE_KEY = "booknest-cart";
 
@@ -94,7 +98,7 @@ function App() {
   // Add a book to the cart.
   const handleAddToCart = (book) => {
     if (book.stock <= 0) {
-      alert("This book is currently unavailable.");
+      toast.error("This book is currently unavailable.");
       return;
     }
 
@@ -102,7 +106,7 @@ function App() {
     const existingItem = currentCart.find((item) => item.id === book.id);
 
     if (existingItem && existingItem.quantity >= book.stock) {
-      alert("You cannot add more than the available stock.");
+      toast.error("You cannot add more than the available stock.");
       return;
     }
 
@@ -148,6 +152,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ToastContainer position="top-right" autoClose={2000} />
       <RouteScrollManager />
       <Navbar cartCount={cartCount} />
 
@@ -181,8 +186,8 @@ function App() {
               />
             }
           />
-
           <Route path="/auth" element={<Auth />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
           <Route
             path="/profile"
             element={
@@ -193,7 +198,10 @@ function App() {
               />
             }
           />
-          <Route path="/admin" element={<Admin books={books} />} />
+          <Route element={<Protect />}>
+            <Route path="/admin" element={<Admin books={books} />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 
