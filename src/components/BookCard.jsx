@@ -2,14 +2,6 @@ import { Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
 function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(price);
-  };
-
   const getStockStatus = () => {
     if (book.stock === 0) {
       return { label: "Unavailable", className: "unavailable" };
@@ -53,7 +45,9 @@ function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
           Rated {book.rating} out of 5
         </Card.Text>
 
-        <p className="book-price">{formatPrice(book.price)}</p>
+        <p className="book-price">
+          ₹{book.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+        </p>
 
         <div className="book-actions">
           <Button

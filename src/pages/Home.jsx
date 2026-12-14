@@ -25,12 +25,12 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
   const authors = [...new Set(books.map((book) => book.author))];
   const hasActiveFilters =
     searchTerm !== "" ||
-    Object.entries(filters).some(([name, value]) => {
-      if (name === "stock") return value !== "all";
-      if (name === "minPrice") return value !== "0";
-      if (name === "maxPrice") return value !== "999";
-      return value !== "";
-    });
+    filters.genre !== "" ||
+    filters.author !== "" ||
+    filters.language !== "" ||
+    filters.minPrice !== "0" ||
+    filters.maxPrice !== "999" ||
+    filters.stock !== "all";
 
   const handleFilterChange = (name, value) => {
     setFilters((previousFilters) => ({
@@ -52,65 +52,81 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
     setSortOption("");
   };
 
-  // Search and filter books
-  let filteredBooks = books.filter((book) => {
-    const search = searchTerm.toLowerCase();
-
-    const matchesSearch =
-      book.title.toLowerCase().includes(search) ||
-      book.author.toLowerCase().includes(search) ||
-      book.publisher.toLowerCase().includes(search);
-
-    const matchesGenre = filters.genre === "" || book.genre === filters.genre;
-
-    const matchesAuthor =
-      filters.author === "" || book.author === filters.author;
-
-    const matchesLanguage =
-      filters.language === "" || book.language === filters.language;
-
-    const matchesMinPrice =
-      filters.minPrice === "" || book.price >= Number(filters.minPrice);
-
-    const matchesMaxPrice =
-      filters.maxPrice === "" || book.price <= Number(filters.maxPrice);
-
-    const matchesStock =
-      filters.stock === "all" ||
-      (filters.stock === "inStock" && book.stock > 0) ||
-      (filters.stock === "outOfStock" && book.stock === 0);
-
-    return (
-      matchesSearch &&
-      matchesGenre &&
-      matchesAuthor &&
-      matchesLanguage &&
-      matchesMinPrice &&
-      matchesMaxPrice &&
-      matchesStock
+  let displayedBooks = [...books];
+  if (searchTerm !== "") {
+    const normalizedSearchTerm = searchTerm.toLowerCase();
+    displayedBooks = displayedBooks.filter(
+      (book) =>
+        book.title.toLowerCase().includes(normalizedSearchTerm) ||
+        book.author.toLowerCase().includes(normalizedSearchTerm) ||
+        book.publisher.toLowerCase().includes(normalizedSearchTerm),
     );
-  });
-
-  // Sort books
-  if (sortOption === "price-low") {
-    filteredBooks.sort((a, b) => a.price - b.price);
-  } else if (sortOption === "price-high") {
-    filteredBooks.sort((a, b) => b.price - a.price);
-  } else if (sortOption === "rating-high") {
-    filteredBooks.sort((a, b) => b.rating - a.rating);
-  } else if (sortOption === "rating-low") {
-    filteredBooks.sort((a, b) => a.rating - b.rating);
-  } else if (sortOption === "title-asc") {
-    filteredBooks.sort((a, b) => a.title.localeCompare(b.title));
-  } else if (sortOption === "title-desc") {
-    filteredBooks.sort((a, b) => b.title.localeCompare(a.title));
-  } else if (sortOption === "year-new") {
-    filteredBooks.sort((a, b) => b.publishedYear - a.publishedYear);
-  } else if (sortOption === "year-old") {
-    filteredBooks.sort((a, b) => a.publishedYear - b.publishedYear);
+  }
+  if (filters.genre !== "") {
+    displayedBooks = displayedBooks.filter(
+      (book) => book.genre === filters.genre,
+    );
+  }
+  if (filters.author !== "") {
+    displayedBooks = displayedBooks.filter(
+      (book) => book.author === filters.author,
+    );
+  }
+  if (filters.language !== "") {
+    displayedBooks = displayedBooks.filter(
+      (book) => book.language === filters.language,
+    );
+  }
+  if (filters.minPrice !== "") {
+    displayedBooks = displayedBooks.filter(
+      (book) => book.price >= Number(filters.minPrice),
+    );
+  }
+  if (filters.maxPrice !== "") {
+    displayedBooks = displayedBooks.filter(
+      (book) => book.price <= Number(filters.maxPrice),
+    );
+  }
+  if (filters.stock === "inStock") {
+    displayedBooks = displayedBooks.filter((book) => book.stock > 0);
+  }
+  if (filters.stock === "outOfStock") {
+    displayedBooks = displayedBooks.filter((book) => book.stock === 0);
+  }
+  if (
+    filters.stock !== "all" &&
+    filters.stock !== "inStock" &&
+    filters.stock !== "outOfStock"
+  ) {
+    displayedBooks = [];
   }
 
-  // Store statistics
+  if (sortOption === "price-low") {
+    displayedBooks.sort((bookA, bookB) => bookA.price - bookB.price);
+  } else if (sortOption === "price-high") {
+    displayedBooks.sort((bookA, bookB) => bookB.price - bookA.price);
+  } else if (sortOption === "rating-high") {
+    displayedBooks.sort((bookA, bookB) => bookB.rating - bookA.rating);
+  } else if (sortOption === "rating-low") {
+    displayedBooks.sort((bookA, bookB) => bookA.rating - bookB.rating);
+  } else if (sortOption === "title-asc") {
+    displayedBooks.sort((bookA, bookB) =>
+      bookA.title.localeCompare(bookB.title),
+    );
+  } else if (sortOption === "title-desc") {
+    displayedBooks.sort((bookA, bookB) =>
+      bookB.title.localeCompare(bookA.title),
+    );
+  } else if (sortOption === "year-new") {
+    displayedBooks.sort(
+      (bookA, bookB) => bookB.publishedYear - bookA.publishedYear,
+    );
+  } else if (sortOption === "year-old") {
+    displayedBooks.sort(
+      (bookA, bookB) => bookA.publishedYear - bookB.publishedYear,
+    );
+  }
+
   const totalBooks = books.length;
   const availableBooks = books.filter((book) => book.stock > 0).length;
   const cartItemCount = cartCount;
@@ -180,15 +196,15 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
 
         <div className="results-line" aria-live="polite">
           <span>
-            Showing <strong>{filteredBooks.length}</strong> of {totalBooks} books
+            Showing <strong>{displayedBooks.length}</strong> of {totalBooks} books
           </span>
-          {filteredBooks.length > 0 && (
+          {displayedBooks.length > 0 && (
             <span>Browse by rating, title, price, or year</span>
           )}
         </div>
 
         <BookList
-          books={filteredBooks}
+          books={displayedBooks}
           wishlist={wishlist}
           onToggleWishlist={onToggleWishlist}
           onAddToCart={onAddToCart}

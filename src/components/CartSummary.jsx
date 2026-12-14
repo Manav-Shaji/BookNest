@@ -10,14 +10,6 @@ function CartSummary({ cart, onContinueShopping }) {
     0,
   );
 
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(price);
-  };
-
   return (
     <Card className="surface-card cart-summary">
       <Card.Body>
@@ -35,14 +27,18 @@ function CartSummary({ cart, onContinueShopping }) {
 
         <div className="d-flex justify-content-between mb-2">
           <span>Subtotal</span>
-          <span>{formatPrice(subtotal)}</span>
+          <span>
+            ₹{subtotal.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+          </span>
         </div>
 
         <hr />
 
         <div className="d-flex justify-content-between fw-bold mb-3">
           <span>Total Price</span>
-          <span>{formatPrice(subtotal)}</span>
+          <span>
+            ₹{subtotal.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+          </span>
         </div>
 
         <Button

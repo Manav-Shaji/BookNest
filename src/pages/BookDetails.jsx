@@ -1,19 +1,10 @@
 import { useParams, Link } from "react-router-dom";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 
-
 function BookDetails({ books, onAddToCart }) {
   const { id } = useParams();
 
   const book = books.find((item) => item.id === Number(id));
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(price);
-  };
 
   if (!book) {
     return (
@@ -68,7 +59,9 @@ function BookDetails({ books, onAddToCart }) {
 
           <p className="text-muted fs-5">By {book.author}</p>
 
-          <p className="detail-price my-3">{formatPrice(book.price)}</p>
+          <p className="detail-price my-3">
+            ₹{book.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+          </p>
 
           <p className="book-rating">Rated {book.rating} out of 5</p>
 

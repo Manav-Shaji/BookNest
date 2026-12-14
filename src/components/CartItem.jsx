@@ -1,14 +1,6 @@
 import { Button, Card } from "react-bootstrap";
 
 function CartItem({ item, onUpdateQuantity, onRemove }) {
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(price);
-  };
-
   return (
     <Card className="surface-card cart-item mb-3">
       <Card.Body>
@@ -24,9 +16,17 @@ function CartItem({ item, onUpdateQuantity, onRemove }) {
           <div className="cart-item-details">
             <h2 className="h5">{item.title}</h2>
             <p className="text-muted mb-1">By {item.author}</p>
-            <p className="mb-1">Price: {formatPrice(item.price)}</p>
+            <p className="mb-1">
+              Price: ₹
+              {item.price.toLocaleString("en-IN", {
+                maximumFractionDigits: 0,
+              })}
+            </p>
             <p className="fw-semibold mb-0">
-              Subtotal: {formatPrice(item.price * item.quantity)}
+              Subtotal: ₹
+              {(item.price * item.quantity).toLocaleString("en-IN", {
+                maximumFractionDigits: 0,
+              })}
             </p>
           </div>
 

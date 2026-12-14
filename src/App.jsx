@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Container } from "react-bootstrap";
@@ -15,51 +15,9 @@ import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 import Protect from "./utils/Protect";
 import Unauthorized from "./pages/Unauthorized";
+import { loadFromStorage } from "./redux/store.js";
 
 const CART_STORAGE_KEY = "booknest-cart";
-
-function loadCart(catalogBooks) {
-  try {
-    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-    const cart = savedCart ? JSON.parse(savedCart) : [];
-    if (!Array.isArray(cart)) {
-      throw new TypeError("Saved BookNest cart must be a list.");
-    }
-
-    const itemsById = new Map();
-    cart.forEach((savedItem) => {
-      const book = catalogBooks.find((item) => item.id === savedItem?.id);
-      if (
-        !book ||
-        book.stock < 1 ||
-        !Number.isInteger(savedItem.quantity) ||
-        savedItem.quantity < 1
-      ) {
-        console.warn("An invalid BookNest cart item was ignored.");
-        return;
-      }
-
-      const quantity = Math.min(
-        (itemsById.get(book.id)?.quantity ?? 0) + savedItem.quantity,
-        book.stock,
-      );
-      itemsById.set(book.id, { ...book, quantity });
-    });
-
-    return [...itemsById.values()];
-  } catch (error) {
-    console.error("Could not read the saved BookNest cart.", error);
-    return [];
-  }
-}
-
-function saveCart(cart) {
-  try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-  } catch (error) {
-    console.error("Could not save the BookNest cart.", error);
-  }
-}
 
 function RouteScrollManager() {
   const { pathname, hash } = useLocation();
@@ -87,8 +45,13 @@ function App() {
   const wishlist = useSelector(
     (state) => state.user.wishlistByUser[wishlistUserKey] || [],
   );
-  const [cart, setCart] = useState(() => loadCart(books));
-  const cartRef = useRef(cart);
+  const [cart, setCart] = useState(() =>
+    loadFromStorage(CART_STORAGE_KEY, []),
+  );
+
+  useEffect(() => {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  }, [cart]);
 
   // Add a book to the wishlist or remove it.
   const handleToggleWishlist = (bookId) => {
@@ -102,8 +65,7 @@ function App() {
       return;
     }
 
-    const currentCart = cartRef.current;
-    const existingItem = currentCart.find((item) => item.id === book.id);
+    const existingItem = cart.find((item) => item.id === book.id);
 
     if (existingItem && existingItem.quantity >= book.stock) {
       toast.error("You cannot add more than the available stock.");
@@ -111,18 +73,16 @@ function App() {
     }
 
     const updatedCart = existingItem
-      ? currentCart.map((item) =>
+      ? cart.map((item) =>
           item.id === book.id ? { ...item, quantity: item.quantity + 1 } : item,
         )
-      : [...currentCart, { ...book, quantity: 1 }];
-    cartRef.current = updatedCart;
+      : [...cart, { ...book, quantity: 1 }];
     setCart(updatedCart);
-    saveCart(updatedCart);
   };
 
   // Update the quantity of a cart item.
   const handleUpdateQuantity = (bookId, newQuantity) => {
-    const updatedCart = cartRef.current
+    const updatedCart = cart
       .map((item) => {
         if (item.id === bookId) {
           return {
@@ -134,17 +94,13 @@ function App() {
         return item;
       })
       .filter((item) => item.quantity > 0);
-    cartRef.current = updatedCart;
     setCart(updatedCart);
-    saveCart(updatedCart);
   };
 
   // Remove a book from the cart.
   const handleRemoveFromCart = (bookId) => {
-    const updatedCart = cartRef.current.filter((item) => item.id !== bookId);
-    cartRef.current = updatedCart;
+    const updatedCart = cart.filter((item) => item.id !== bookId);
     setCart(updatedCart);
-    saveCart(updatedCart);
   };
 
   // Total quantity of books in the cart.
@@ -162,7 +118,7 @@ function App() {
             path="/"
             element={
               <Home
-                  books={books}
+                books={books}
                 wishlist={wishlist}
                 onToggleWishlist={handleToggleWishlist}
                 onAddToCart={handleAddToCart}

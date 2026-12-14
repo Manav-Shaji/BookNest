@@ -394,6 +394,7 @@
 
 .profile-shelf {
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  border-radius: 1.5rem;
 }
 
 .profile-shelf-heading {
@@ -424,7 +425,7 @@
 .profile-empty-shelf {
   padding: 2rem;
   border: 1px dashed #cfc7b8;
-  border-radius: 0.9rem;
+  border-radius: 1.5rem;
   background: rgba(255, 253, 248, 0.6);
   text-align: center;
 }

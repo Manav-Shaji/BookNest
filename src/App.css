@@ -24,6 +24,11 @@
   letter-spacing: -0.035em;
 }
 
+.booknest-brand:hover,
+.booknest-brand:focus {
+  color: var(--ink);
+}
+
 .brand-mark {
   display: grid;
   width: 2rem;
@@ -863,6 +868,15 @@
   background-color: var(--surface);
   color: var(--ink);
   border-color: var(--line);
+}
+
+:root[data-theme="dark"] .profile-empty-shelf {
+  border-color: var(--line);
+  background: var(--paper-deep);
+}
+
+:root[data-theme="dark"] .profile-shelf {
+  padding: 1.5rem;
 }
 
 @media (max-width: 991.98px) {

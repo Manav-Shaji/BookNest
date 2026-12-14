@@ -9,93 +9,34 @@ const SESSION_STORAGE_KEY = "booknest-user";
 const WISHLIST_STORAGE_KEY = "booknest-wishlist";
 const BOOKS_STORAGE_KEY = "booknest-catalog";
 
-function isAccount(account) {
-  return (
-    account !== null &&
-    typeof account === "object" &&
-    typeof account.fullName === "string" &&
-    typeof account.email === "string" &&
-    typeof account.password === "string"
-  );
-}
-
-function loadUserState(catalogBooks) {
+export function loadFromStorage(key, fallback) {
   try {
-    const savedAccounts = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-    const accounts = savedAccounts ? JSON.parse(savedAccounts) : [];
-    if (!Array.isArray(accounts)) {
-      throw new TypeError("Saved BookNest accounts must be a list.");
-    }
-
-    const users = accounts.filter(isAccount);
-    const savedEmail = localStorage.getItem(SESSION_STORAGE_KEY);
-    const account = users.find((item) => item.email === savedEmail);
-    const savedWishlist = localStorage.getItem(WISHLIST_STORAGE_KEY);
-    const parsedWishlist = savedWishlist ? JSON.parse(savedWishlist) : [];
-    const validBookIds = new Set(catalogBooks.map((book) => book.id));
-    const storedWishlistByUser = parsedWishlistByUser(parsedWishlist)
-      ? parsedWishlist
-      : { guest: Array.isArray(parsedWishlist) ? parsedWishlist : [] };
-    const wishlistByUser = Object.fromEntries(
-      Object.entries(storedWishlistByUser)
-        .filter(([, wishlist]) => Array.isArray(wishlist))
-        .map(([key, wishlist]) => [
-          key,
-          [...new Set(wishlist.filter((id) => validBookIds.has(id)))],
-        ]),
-    );
-
-    return {
-      users,
-      currentUser: account
-        ? { fullName: account.fullName, email: account.email, role: account.role || "user" }
-        : null,
-      wishlistByUser,
-    };
-  } catch (error) {
-    console.error("Could not read saved BookNest account data.", error);
-    return { users: [], currentUser: null, wishlistByUser: {} };
+    return JSON.parse(localStorage.getItem(key)) || fallback;
+  } catch {
+    return fallback;
   }
 }
 
-function parsedWishlistByUser(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function loadBooks() {
-  try {
-    const savedBooks = localStorage.getItem(BOOKS_STORAGE_KEY);
-    if (!savedBooks) return books;
-    const parsedBooks = JSON.parse(savedBooks);
-    if (!Array.isArray(parsedBooks)) {
-      throw new TypeError("Saved BookNest catalog must be a list.");
+const initialBooks = loadFromStorage(BOOKS_STORAGE_KEY, books);
+const users = loadFromStorage(ACCOUNTS_STORAGE_KEY, []);
+const savedEmail = localStorage.getItem(SESSION_STORAGE_KEY);
+const currentAccount = users.find((account) => account.email === savedEmail);
+const savedWishlist = loadFromStorage(WISHLIST_STORAGE_KEY, []);
+const wishlistByUser = Array.isArray(savedWishlist)
+  ? { guest: savedWishlist }
+  : savedWishlist;
+const currentUser = currentAccount
+  ? {
+      fullName: currentAccount.fullName,
+      email: currentAccount.email,
+      role: currentAccount.role || "user",
     }
-    return parsedBooks.filter(
-      (book) =>
-        book &&
-        Number.isSafeInteger(book.id) &&
-        typeof book.title === "string" &&
-        typeof book.author === "string" &&
-        Number.isFinite(book.price),
-    );
-  } catch (error) {
-    console.error("Could not read the BookNest catalog.", error);
-    return books;
-  }
-}
-
-const initialBooks = loadBooks();
+  : null;
+const initialUser = { users, currentUser, wishlistByUser };
 
 const store = configureStore({
-  reducer: {
-    user: userReducer,
-    theme: themeReducer,
-    books: booksReducer,
-  },
-  preloadedState: {
-    user: loadUserState(initialBooks),
-    books: initialBooks,
-  },
+  reducer: { user: userReducer, theme: themeReducer, books: booksReducer },
+  preloadedState: { user: initialUser, books: initialBooks },
 });
 
 let currentTheme = store.getState().theme.mode;
@@ -105,22 +46,15 @@ store.subscribe(() => {
   const state = store.getState();
   const { users, currentUser } = state.user;
 
-  try {
-    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(users));
-    localStorage.setItem(
-      WISHLIST_STORAGE_KEY,
-      JSON.stringify(state.user.wishlistByUser),
-    );
-    if (currentUser) {
-      localStorage.setItem(SESSION_STORAGE_KEY, currentUser.email);
-    } else {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-    }
-    localStorage.setItem("booknest-theme", state.theme.mode);
-    localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(state.books));
-  } catch (error) {
-    console.error("Could not save BookNest application state.", error);
+  localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(users));
+  localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(state.user.wishlistByUser));
+  if (currentUser) {
+    localStorage.setItem(SESSION_STORAGE_KEY, currentUser.email);
+  } else {
+    localStorage.removeItem(SESSION_STORAGE_KEY);
   }
+  localStorage.setItem("booknest-theme", state.theme.mode);
+  localStorage.setItem(BOOKS_STORAGE_KEY, JSON.stringify(state.books));
 
   if (state.theme.mode !== currentTheme) {
     currentTheme = state.theme.mode;
