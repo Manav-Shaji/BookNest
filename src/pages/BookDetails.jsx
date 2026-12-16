@@ -60,7 +60,7 @@ function BookDetails({ books, onAddToCart }) {
           <p className="text-muted fs-5">By {book.author}</p>
 
           <p className="detail-price my-3">
-            ₹{book.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+            ₹{book.price.toLocaleString("en-IN")}
           </p>
 
           <p className="book-rating">Rated {book.rating} out of 5</p>

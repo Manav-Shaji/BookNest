@@ -17,15 +17,59 @@ const bookFields = [
   ["image", "Cover image URL", "url"],
 ];
 
+const emptyBook = {
+  title: "",
+  author: "",
+  genre: "",
+  publisher: "",
+  price: "",
+  rating: "",
+  stock: "",
+  publishedYear: "",
+  pages: "",
+  language: "",
+  image: "",
+};
+
 function Admin({ books }) {
   const dispatch = useDispatch();
   const [editingBook, setEditingBook] = useState(null);
   const [message, setMessage] = useState("");
+  const [formValues, setFormValues] = useState(emptyBook);
+
+  const handleFormChange = (event) => {
+    const { name, value } = event.target;
+    setFormValues((previousValues) => ({
+      ...previousValues,
+      [name]: value,
+    }));
+  };
+
+  const startEditing = (book) => {
+    setEditingBook(book);
+    setFormValues({
+      title: book.title,
+      author: book.author,
+      genre: book.genre,
+      publisher: book.publisher,
+      price: book.price,
+      rating: book.rating,
+      stock: book.stock,
+      publishedYear: book.publishedYear,
+      pages: book.pages,
+      language: book.language,
+      image: book.image,
+    });
+  };
+
+  const cancelEditing = () => {
+    setEditingBook(null);
+    setFormValues(emptyBook);
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const book = Object.fromEntries(formData.entries());
+    const book = { ...formValues };
     for (const field of ["price", "rating", "stock", "publishedYear", "pages"]) {
       book[field] = Number(book[field]);
     }
@@ -39,6 +83,7 @@ function Admin({ books }) {
       setMessage("Book added to the catalog.");
     }
     setEditingBook(null);
+    setFormValues(emptyBook);
   };
 
   const handleDelete = (book) => {
@@ -56,7 +101,7 @@ function Admin({ books }) {
       </header>
       <section className="profile-shelf">
         <h2>{editingBook ? "Edit book" : "Add a book"}</h2>
-        <form className="auth-form" key={editingBook?.id ?? "new-book"} onSubmit={handleSubmit}>
+        <form className="auth-form" onSubmit={handleSubmit}>
           <div className="row g-3">
             {bookFields.map(([name, label, type]) => (
               <label className="col-md-6" key={name}>
@@ -67,14 +112,15 @@ function Admin({ books }) {
                   min={type === "number" ? "0" : undefined}
                   step={name === "rating" ? "0.1" : "1"}
                   required
-                  defaultValue={editingBook?.[name] ?? ""}
+                  value={formValues[name]}
+                  onChange={handleFormChange}
                 />
               </label>
             ))}
           </div>
           <div className="d-flex gap-2 mt-3">
             <button className="auth-submit" type="submit">{editingBook ? "Save changes" : "Add book"}</button>
-            {editingBook && <button className="profile-sign-in" type="button" onClick={() => setEditingBook(null)}>Cancel</button>}
+            {editingBook && <button className="profile-sign-in" type="button" onClick={cancelEditing}>Cancel</button>}
           </div>
         </form>
         {message && <p role="status">{message}</p>}
@@ -86,7 +132,7 @@ function Admin({ books }) {
             <article className="profile-book" key={book.id}>
               <div><h3>{book.title}</h3><span>{book.author} · {book.stock} in stock</span></div>
               <div className="d-flex gap-2">
-                <button type="button" onClick={() => setEditingBook(book)}>Edit</button>
+                <button type="button" onClick={() => startEditing(book)}>Edit</button>
                 <button type="button" onClick={() => handleDelete(book)}>Delete</button>
               </div>
             </article>

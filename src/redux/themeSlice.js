@@ -1,12 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 function getInitialTheme() {
-  try {
-    return localStorage.getItem("booknest-theme") === "dark" ? "dark" : "light";
-  } catch (error) {
-    console.error("Could not read the saved BookNest theme.", error);
-    return "light";
+  if (localStorage.getItem("booknest-theme") === "dark") {
+    return "dark";
   }
+  return "light";
 }
 
 const themeSlice = createSlice({

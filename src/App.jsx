@@ -53,12 +53,10 @@ function App() {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
   }, [cart]);
 
-  // Add a book to the wishlist or remove it.
   const handleToggleWishlist = (bookId) => {
     dispatch(wishlistToggled(bookId));
   };
 
-  // Add a book to the cart.
   const handleAddToCart = (book) => {
     if (book.stock <= 0) {
       toast.error("This book is currently unavailable.");
@@ -80,7 +78,6 @@ function App() {
     setCart(updatedCart);
   };
 
-  // Update the quantity of a cart item.
   const handleUpdateQuantity = (bookId, newQuantity) => {
     const updatedCart = cart
       .map((item) => {
@@ -97,13 +94,11 @@ function App() {
     setCart(updatedCart);
   };
 
-  // Remove a book from the cart.
   const handleRemoveFromCart = (bookId) => {
     const updatedCart = cart.filter((item) => item.id !== bookId);
     setCart(updatedCart);
   };
 
-  // Total quantity of books in the cart.
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (

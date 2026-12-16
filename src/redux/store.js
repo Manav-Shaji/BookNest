@@ -16,36 +16,29 @@ export function loadFromStorage(key, fallback) {
     return fallback;
   }
 }
-
 const initialBooks = loadFromStorage(BOOKS_STORAGE_KEY, books);
 const users = loadFromStorage(ACCOUNTS_STORAGE_KEY, []);
 const savedEmail = localStorage.getItem(SESSION_STORAGE_KEY);
 const currentAccount = users.find((account) => account.email === savedEmail);
 const savedWishlist = loadFromStorage(WISHLIST_STORAGE_KEY, []);
-const wishlistByUser = Array.isArray(savedWishlist)
-  ? { guest: savedWishlist }
-  : savedWishlist;
-const currentUser = currentAccount
-  ? {
-      fullName: currentAccount.fullName,
-      email: currentAccount.email,
-      role: currentAccount.role || "user",
-    }
-  : null;
+let wishlistByUser = savedWishlist;
+if (Array.isArray(savedWishlist)) {
+  wishlistByUser = { guest: savedWishlist };
+}
+let currentUser = null;
+if (currentAccount) {
+  currentUser = { fullName: currentAccount.fullName, email: currentAccount.email, role: currentAccount.role || "user" };
+}
 const initialUser = { users, currentUser, wishlistByUser };
-
 const store = configureStore({
   reducer: { user: userReducer, theme: themeReducer, books: booksReducer },
   preloadedState: { user: initialUser, books: initialBooks },
 });
-
 let currentTheme = store.getState().theme.mode;
 document.documentElement.dataset.theme = currentTheme;
-
 store.subscribe(() => {
   const state = store.getState();
   const { users, currentUser } = state.user;
-
   localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(users));
   localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(state.user.wishlistByUser));
   if (currentUser) {

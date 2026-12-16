@@ -63,9 +63,6 @@ function Navbar({ cartCount }) {
             {user?.role === "admin" && (
               <Nav.Link as={Link} to="/admin">Manage books</Nav.Link>
             )}
-            {user?.role === "admin" && (
-              <Nav.Link as={Link} to="/admin">Manage books</Nav.Link>
-            )}
             <Nav.Link
               as="button"
               type="button"

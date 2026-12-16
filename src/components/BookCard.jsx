@@ -46,7 +46,7 @@ function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
         </Card.Text>
 
         <p className="book-price">
-          ₹{book.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+          ₹{book.price.toLocaleString("en-IN")}
         </p>
 
         <div className="book-actions">

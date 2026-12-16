@@ -85,7 +85,7 @@ function Auth() {
     }
 
     dispatch(userLogin({ fullName: account.fullName, email: account.email, role: account.role || "user" }));
-    navigate(location.state?.from || "/");
+    navigate(location.state?.from || "/profile");
   };
 
   return (

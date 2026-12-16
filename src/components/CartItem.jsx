@@ -18,15 +18,11 @@ function CartItem({ item, onUpdateQuantity, onRemove }) {
             <p className="text-muted mb-1">By {item.author}</p>
             <p className="mb-1">
               Price: ₹
-              {item.price.toLocaleString("en-IN", {
-                maximumFractionDigits: 0,
-              })}
+              {item.price.toLocaleString("en-IN")}
             </p>
             <p className="fw-semibold mb-0">
               Subtotal: ₹
-              {(item.price * item.quantity).toLocaleString("en-IN", {
-                maximumFractionDigits: 0,
-              })}
+              {(item.price * item.quantity).toLocaleString("en-IN")}
             </p>
           </div>
 
