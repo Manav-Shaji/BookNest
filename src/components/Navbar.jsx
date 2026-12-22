@@ -60,8 +60,13 @@ function Navbar({ cartCount }) {
             <Nav.Link as={Link} to="/profile">
               Profile
             </Nav.Link>
-            {user?.role === "admin" && (
-              <Nav.Link as={Link} to="/admin">Manage books</Nav.Link>
+            {user && (
+              <Nav.Link as={Link} to="/reader/dashboard">
+                Reader space
+              </Nav.Link>
+            )}
+            {["admin", "seller"].includes(user?.role) && (
+              <Nav.Link as={Link} to="/dashboard">Manage books</Nav.Link>
             )}
             <Nav.Link
               as="button"

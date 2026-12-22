@@ -1,14 +1,33 @@
-import { useState } from "react";
-import { Container } from "react-bootstrap";
-
+import { useEffect, useState } from "react";
+import { Container, Spinner } from "react-bootstrap";
+import { useDispatch } from "react-redux";
 import BookList from "../components/BookList";
 import SearchBar from "../components/SearchBar";
 import FilterPanel from "../components/FilterPanel";
 import SortDropdown from "../components/SortDropdown";
 import Wishlist from "../components/Wishlist";
+import { searchOpenLibraryBooks } from "../services/openLibrary.js";
+import { booksLoaded } from "../redux/booksSlice.js";
 
-function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
-  const [searchTerm, setSearchTerm] = useState("");
+const DEFAULT_QUERY = "javascript";
+const SEARCH_DEBOUNCE_MS = 400;
+const RESULTS_PER_PAGE = 20;
+
+function Home({
+  books,
+  wishlist,
+  onToggleWishlist,
+  onAddToCart,
+  cartCount,
+  catalogCache,
+  onCatalogLoaded,
+}) {
+  const dispatch = useDispatch();
+  const [searchTerm, setSearchTerm] = useState(DEFAULT_QUERY);
+  const [page, setPage] = useState(1);
+  const [numFound, setNumFound] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [filters, setFilters] = useState({
     genre: "",
@@ -20,6 +39,53 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
   });
 
   const [sortOption, setSortOption] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setIsLoading(true);
+    setError("");
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await searchOpenLibraryBooks(searchTerm || "*", {
+          page,
+          subject: filters.genre || undefined,
+          author: filters.author || undefined,
+          language: filters.language === "English" ? "eng" : undefined,
+          signal: controller.signal,
+        });
+
+        if (!controller.signal.aborted) {
+          setNumFound(result.numFound);
+          dispatch(booksLoaded(result.books));
+          onCatalogLoaded(result.books);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setNumFound(0);
+          setError("Open Library could not be reached. Please try again.");
+          dispatch(booksLoaded([]));
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    dispatch,
+    filters.author,
+    filters.genre,
+    filters.language,
+    page,
+    onCatalogLoaded,
+    searchTerm,
+  ]);
 
   const genres = [...new Set(books.map((book) => book.genre))];
   const authors = [...new Set(books.map((book) => book.author))];
@@ -33,6 +99,7 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
     filters.stock !== "all";
 
   const handleFilterChange = (name, value) => {
+    setPage(1);
     setFilters((previousFilters) => ({
       ...previousFilters,
       [name]: value,
@@ -41,6 +108,7 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
 
   const handleResetFilters = () => {
     setSearchTerm("");
+    setPage(1);
     setFilters({
       genre: "",
       author: "",
@@ -52,31 +120,12 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
     setSortOption("");
   };
 
+  const handleSearchChange = (value) => {
+    setSearchTerm(value);
+    setPage(1);
+  };
+
   let displayedBooks = [...books];
-  if (searchTerm !== "") {
-    const normalizedSearchTerm = searchTerm.toLowerCase();
-    displayedBooks = displayedBooks.filter(
-      (book) =>
-        book.title.toLowerCase().includes(normalizedSearchTerm) ||
-        book.author.toLowerCase().includes(normalizedSearchTerm) ||
-        book.publisher.toLowerCase().includes(normalizedSearchTerm),
-    );
-  }
-  if (filters.genre !== "") {
-    displayedBooks = displayedBooks.filter(
-      (book) => book.genre === filters.genre,
-    );
-  }
-  if (filters.author !== "") {
-    displayedBooks = displayedBooks.filter(
-      (book) => book.author === filters.author,
-    );
-  }
-  if (filters.language !== "") {
-    displayedBooks = displayedBooks.filter(
-      (book) => book.language === filters.language,
-    );
-  }
   if (filters.minPrice !== "") {
     displayedBooks = displayedBooks.filter(
       (book) => book.price >= Number(filters.minPrice),
@@ -127,10 +176,10 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
     );
   }
 
-  const totalBooks = books.length;
+  const totalBooks = numFound;
   const availableBooks = books.filter((book) => book.stock > 0).length;
   const cartItemCount = cartCount;
-
+  const totalPages = Math.ceil(numFound / RESULTS_PER_PAGE);
   return (
     <Container className="home-page">
       <section className="hero-panel" aria-labelledby="hero-title">
@@ -179,7 +228,10 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
         </div>
 
         <div className="catalog-tools">
-          <SearchBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+          <SearchBar
+            searchTerm={searchTerm}
+            onSearchChange={handleSearchChange}
+          />
           <div className="sort-wrap">
             <SortDropdown sortOption={sortOption} onSortChange={setSortOption} />
           </div>
@@ -194,25 +246,58 @@ function Home({ books, wishlist, onToggleWishlist, onAddToCart, cartCount }) {
           canReset={hasActiveFilters || sortOption !== ""}
         />
 
-        <div className="results-line" aria-live="polite">
-          <span>
-            Showing <strong>{displayedBooks.length}</strong> of {totalBooks} books
-          </span>
-          {displayedBooks.length > 0 && (
-            <span>Browse by rating, title, price, or year</span>
-          )}
-        </div>
+        {isLoading ? (
+          <div className="open-library-status" role="status">
+            <Spinner animation="border" size="sm" />
+            <span>Loading books from Open Library...</span>
+          </div>
+        ) : error ? (
+          <p className="open-library-status open-library-error" role="alert">
+            {error}
+          </p>
+        ) : (
+          <>
+            <div className="results-line" aria-live="polite">
+              <span>
+                Showing <strong>{displayedBooks.length}</strong> of {totalBooks} books
+              </span>
+              {displayedBooks.length > 0 && (
+                <span>Browse by rating, title, price, or year</span>
+              )}
+            </div>
 
-        <BookList
-          books={displayedBooks}
-          wishlist={wishlist}
-          onToggleWishlist={onToggleWishlist}
-          onAddToCart={onAddToCart}
-        />
+            <BookList
+              books={displayedBooks}
+              wishlist={wishlist}
+              onToggleWishlist={onToggleWishlist}
+              onAddToCart={onAddToCart}
+            />
+
+            {totalPages > 1 && (
+              <nav className="pagination-controls" aria-label="Book results pages">
+                <button
+                  type="button"
+                  disabled={page === 1}
+                  onClick={() => setPage((currentPage) => currentPage - 1)}>
+                  Previous
+                </button>
+                <span>
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((currentPage) => currentPage + 1)}>
+                  Next
+                </button>
+              </nav>
+            )}
+          </>
+        )}
       </section>
 
       <Wishlist
-        books={books}
+        books={catalogCache}
         wishlist={wishlist}
         onToggleWishlist={onToggleWishlist}
         onAddToCart={onAddToCart}

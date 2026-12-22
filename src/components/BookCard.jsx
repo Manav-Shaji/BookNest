@@ -1,5 +1,6 @@
 import { Card, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import { handleCoverError } from "../utils/coverFallback.js";
 
 function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
   const getStockStatus = () => {
@@ -26,6 +27,7 @@ function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
           className="book-image"
           loading="lazy"
           decoding="async"
+          onError={handleCoverError}
         />
       </div>
 
@@ -41,18 +43,26 @@ function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
 
         <Card.Text className="book-author">By {book.author}</Card.Text>
 
-        <Card.Text className="book-rating">
-          Rated {book.rating} out of 5
-        </Card.Text>
-
-        <p className="book-price">
-          ₹{book.price.toLocaleString("en-IN")}
-        </p>
+        {book.isApiBook ? (
+          <>
+            <Card.Text className="book-rating">Rating unavailable</Card.Text>
+            <p className="book-price">Price unavailable</p>
+          </>
+        ) : (
+          <>
+            <Card.Text className="book-rating">
+              Rated {book.rating} out of 5
+            </Card.Text>
+            <p className="book-price">
+              ₹{book.price.toLocaleString("en-IN")}
+            </p>
+          </>
+        )}
 
         <div className="book-actions">
           <Button
             as={Link}
-            to={`/book/${book.id}`}
+            to={`/book/${encodeURIComponent(book.id)}`}
             className="book-details-button">
             View Details
           </Button>
@@ -79,13 +89,19 @@ function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
           </Button>
         </div>
 
-        <Button
-          variant="outline-secondary"
-          className="book-add-button"
-          disabled={book.stock === 0}
-          onClick={() => onAddToCart(book)}>
-          {book.stock === 0 ? "Unavailable" : "Add to Cart"}
-        </Button>
+        {book.isApiBook ? (
+          <p className="api-book-note">
+            Open Library listing — purchase unavailable
+          </p>
+        ) : (
+          <Button
+            variant="outline-secondary"
+            className="book-add-button"
+            disabled={book.stock === 0}
+            onClick={() => onAddToCart(book)}>
+            {book.stock === 0 ? "Unavailable" : "Add to Cart"}
+          </Button>
+        )}
       </Card.Body>
     </Card>
   );

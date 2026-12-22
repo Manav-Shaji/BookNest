@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { bookAdded, bookDeleted, bookUpdated } from "../redux/booksSlice.js";
 
@@ -31,11 +31,44 @@ const emptyBook = {
   image: "",
 };
 
-function Admin({ books }) {
+function Admin({ books, editingId }) {
   const dispatch = useDispatch();
+  const currentUser = useSelector((state) => state.user.currentUser);
+  const visibleBooks = useMemo(
+    () =>
+      currentUser?.role === "admin"
+        ? books
+        : books.filter((book) => book.sellerEmail === currentUser?.email),
+    [books, currentUser?.email, currentUser?.role],
+  );
   const [editingBook, setEditingBook] = useState(null);
   const [message, setMessage] = useState("");
   const [formValues, setFormValues] = useState(emptyBook);
+
+  useEffect(() => {
+    if (!editingId) {
+      return;
+    }
+    const selectedBook = visibleBooks.find(
+      (book) => String(book.id) === String(editingId),
+    );
+    if (selectedBook) {
+      setEditingBook(selectedBook);
+      setFormValues({
+        title: selectedBook.title,
+        author: selectedBook.author,
+        genre: selectedBook.genre,
+        publisher: selectedBook.publisher,
+        price: selectedBook.price,
+        rating: selectedBook.rating,
+        stock: selectedBook.stock,
+        publishedYear: selectedBook.publishedYear,
+        pages: selectedBook.pages,
+        language: selectedBook.language,
+        image: selectedBook.image,
+      });
+    }
+  }, [editingId, visibleBooks]);
 
   const handleFormChange = (event) => {
     const { name, value } = event.target;
@@ -46,6 +79,10 @@ function Admin({ books }) {
   };
 
   const startEditing = (book) => {
+    if (book.isApiBook) {
+      return;
+    }
+
     setEditingBook(book);
     setFormValues({
       title: book.title,
@@ -79,7 +116,7 @@ function Admin({ books }) {
       dispatch(bookUpdated({ ...editingBook, ...book }));
       setMessage("Book details updated.");
     } else {
-      dispatch(bookAdded(book));
+      dispatch(bookAdded({ ...book, sellerEmail: currentUser?.email }));
       setMessage("Book added to the catalog.");
     }
     setEditingBook(null);
@@ -87,6 +124,10 @@ function Admin({ books }) {
   };
 
   const handleDelete = (book) => {
+    if (book.isApiBook) {
+      return;
+    }
+
     if (window.confirm(`Remove "${book.title}" from the catalog?`)) {
       dispatch(bookDeleted(book.id));
       setMessage("Book removed from the catalog.");
@@ -126,18 +167,22 @@ function Admin({ books }) {
         {message && <p role="status">{message}</p>}
       </section>
       <section className="profile-shelf">
-        <h2>Books ({books.length})</h2>
+        <h2>Books ({visibleBooks.length})</h2>
         <div className="d-grid gap-2">
-          {books.map((book) => (
+          {visibleBooks.map((book) => (
             <article className="profile-book" key={book.id}>
               <div><h3>{book.title}</h3><span>{book.author} · {book.stock} in stock</span></div>
-              <div className="d-flex gap-2">
-                <button type="button" onClick={() => startEditing(book)}>Edit</button>
-                <button type="button" onClick={() => handleDelete(book)}>Delete</button>
-              </div>
+              {book.isApiBook ? (
+                <span className="text-muted">Open Library read-only</span>
+              ) : (
+                <div className="d-flex gap-2">
+                  <button type="button" onClick={() => startEditing(book)}>Edit</button>
+                  <button type="button" onClick={() => handleDelete(book)}>Delete</button>
+                </div>
+              )}
             </article>
           ))}
-          {books.length === 0 && <p>No books are currently listed.</p>}
+          {visibleBooks.length === 0 && <p>No books are currently listed.</p>}
         </div>
       </section>
     </main>

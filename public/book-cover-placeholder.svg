@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520">
+  <rect width="360" height="520" fill="#eee8dc"/>
+  <rect x="30" y="30" width="300" height="460" rx="12" fill="#f8f5ed" stroke="#c9bca8"/>
+  <path d="M90 190h180M90 230h180M90 270h140" stroke="#a44f35" stroke-width="10" stroke-linecap="round"/>
+  <text x="180" y="345" text-anchor="middle" fill="#6f695f" font-family="serif" font-size="28">BookNest</text>
+</svg>
