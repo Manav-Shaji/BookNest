@@ -1,6 +1,6 @@
 import { Card, Button } from "react-bootstrap";
 
-function CartSummary({ cart, onContinueShopping }) {
+function CartSummary({ cart, onCheckout, onContinueShopping }) {
   const totalItems = cart.length;
 
   const totalQuantity = cart.reduce((total, item) => total + item.quantity, 0);
@@ -40,6 +40,13 @@ function CartSummary({ cart, onContinueShopping }) {
             ₹{subtotal.toLocaleString("en-IN")}
           </span>
         </div>
+
+        <Button
+          variant="primary"
+          className="w-100 mb-2"
+          onClick={onCheckout}>
+          Continue to checkout
+        </Button>
 
         <Button
           variant="outline-primary"

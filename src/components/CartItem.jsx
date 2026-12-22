@@ -1,4 +1,5 @@
 import { Button, Card } from "react-bootstrap";
+import { handleCoverError } from "../utils/coverFallback.js";
 
 function CartItem({ item, onUpdateQuantity, onRemove }) {
   return (
@@ -11,6 +12,7 @@ function CartItem({ item, onUpdateQuantity, onRemove }) {
             className="cart-item-image"
             loading="lazy"
             decoding="async"
+            onError={handleCoverError}
           />
 
           <div className="cart-item-details">

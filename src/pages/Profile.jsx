@@ -2,6 +2,7 @@ import { Container } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { userLogout } from "../redux/userSlice.js";
+import { handleCoverError } from "../utils/coverFallback.js";
 import "./Account.css";
 
 function Profile({ books, wishlist, onToggleWishlist }) {
@@ -78,7 +79,12 @@ function Profile({ books, wishlist, onToggleWishlist }) {
           <div className="profile-saved-books">
             {savedBooks.map((book) => (
               <article className="profile-book" key={book.id}>
-                <img src={book.image} alt="" loading="lazy" />
+                <img
+                  src={book.image}
+                  alt=""
+                  loading="lazy"
+                  onError={handleCoverError}
+                />
                 <div>
                   <p>{book.genre}</p>
                   <h3>{book.title}</h3>

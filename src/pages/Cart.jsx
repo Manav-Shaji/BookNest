@@ -41,7 +41,11 @@ function Cart({ cart, onUpdateQuantity, onRemove }) {
             </Col>
 
             <Col lg={4}>
-              <CartSummary cart={cart} onContinueShopping={() => navigate("/")} />
+              <CartSummary
+                cart={cart}
+                onCheckout={() => navigate("/checkout")}
+                onContinueShopping={() => navigate("/")}
+              />
             </Col>
           </Row>
         </>

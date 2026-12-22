@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Container } from "react-bootstrap";
 import { ToastContainer, toast } from "react-toastify";
 import "./App.css";
@@ -10,14 +10,22 @@ import BookDetails from "./pages/BookDetails";
 import Cart from "./pages/Cart";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
+import Checkout from "./pages/Checkout.jsx";
+import OrderSuccess from "./pages/OrderSuccess.jsx";
 import { wishlistToggled } from "./redux/userSlice.js";
-import Admin from "./pages/Admin";
+import BookstoreLayout from "./Layouts/BookstoreLayout.jsx";
+import ReaderLayout from "./Layouts/ReaderLayout.jsx";
+import BookstoreDashboard from "./Admin/BookstoreDashboard.jsx";
+import ReaderManagement from "./Admin/ReaderManagement.jsx";
+import CatalogManagement from "./Admin/CatalogManagement.jsx";
+import ReaderDashboard from "./User/ReaderDashboard.jsx";
 import NotFound from "./pages/NotFound";
 import Protect from "./utils/Protect";
 import Unauthorized from "./pages/Unauthorized";
 import { loadFromStorage } from "./redux/store.js";
 
 const CART_STORAGE_KEY = "booknest-cart";
+const CATALOG_CACHE_KEY = "booknest-api-catalog";
 
 function RouteScrollManager() {
   const { pathname, hash } = useLocation();
@@ -48,10 +56,27 @@ function App() {
   const [cart, setCart] = useState(() =>
     loadFromStorage(CART_STORAGE_KEY, []),
   );
+  const [catalogCache, setCatalogCache] = useState(() =>
+    loadFromStorage(CATALOG_CACHE_KEY, []),
+  );
 
   useEffect(() => {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
   }, [cart]);
+
+  useEffect(() => {
+    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(catalogCache));
+  }, [catalogCache]);
+
+  const handleCatalogLoaded = useCallback((loadedBooks) => {
+    setCatalogCache((previousBooks) => {
+      const booksById = new Map(
+        previousBooks.map((book) => [book.id, book]),
+      );
+      loadedBooks.forEach((book) => booksById.set(book.id, book));
+      return [...booksById.values()];
+    });
+  }, []);
 
   const handleToggleWishlist = (bookId) => {
     dispatch(wishlistToggled(bookId));
@@ -118,13 +143,20 @@ function App() {
                 onToggleWishlist={handleToggleWishlist}
                 onAddToCart={handleAddToCart}
                 cartCount={cartCount}
+                catalogCache={catalogCache}
+                onCatalogLoaded={handleCatalogLoaded}
               />
             }
           />
 
           <Route
             path="/book/:id"
-            element={<BookDetails books={books} onAddToCart={handleAddToCart} />}
+            element={
+              <BookDetails
+                books={[...catalogCache, ...books]}
+                onAddToCart={handleAddToCart}
+              />
+            }
           />
 
           <Route
@@ -137,20 +169,56 @@ function App() {
               />
             }
           />
+          <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+            <Route
+              path="/checkout"
+              element={
+                <Checkout cart={cart} onClearCart={() => setCart([])} />
+              }
+            />
+            <Route
+              path="/order-success/:orderId"
+              element={<OrderSuccess />}
+            />
+          </Route>
           <Route path="/auth" element={<Auth />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route
             path="/profile"
             element={
               <Profile
-                books={books}
+                books={catalogCache}
                 wishlist={wishlist}
                 onToggleWishlist={handleToggleWishlist}
               />
             }
           />
-          <Route element={<Protect />}>
-            <Route path="/admin" element={<Admin books={books} />} />
+          <Route element={<Protect allowedRoles={["user", "seller", "admin"]} />}>
+            <Route element={<ReaderLayout cartCount={cartCount} />}>
+              <Route path="/reader" element={<Navigate to="/reader/dashboard" replace />} />
+              <Route path="/reader/dashboard" element={<ReaderDashboard cartCount={cartCount} />} />
+            </Route>
+          </Route>
+          <Route element={<Protect allowedRoles={["admin", "seller"]} />}>
+            <Route element={<BookstoreLayout cartCount={cartCount} />}>
+              <Route
+                path="/dashboard"
+                element={<BookstoreDashboard books={books} />}
+              />
+              <Route
+                path="/books/manage"
+                element={<CatalogManagement books={books} />}
+              />
+              <Route path="/books/add" element={<CatalogManagement books={books} />} />
+              <Route
+                path="/books/edit/:id"
+                element={<CatalogManagement books={books} />}
+              />
+              <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
+              <Route element={<Protect allowedRoles={["admin"]} />}>
+                <Route path="/admin/readers" element={<ReaderManagement />} />
+              </Route>
+            </Route>
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
