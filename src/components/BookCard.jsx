@@ -1,4 +1,5 @@
 import { Card, Button } from "react-bootstrap";
+import { Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { handleCoverError } from "../utils/coverFallback.js";
 
@@ -73,19 +74,12 @@ function BookCard({ book, isWishlisted, onToggleWishlist, onAddToCart }) {
             onClick={() => onToggleWishlist(book.id)}
             aria-label={`${isWishlisted ? "Remove from" : "Add to"} wishlist: ${book.title}`}
             aria-pressed={isWishlisted}>
-            <svg
-              viewBox="0 0 24 24"
+            <Heart
               width="19"
               height="19"
               fill={isWishlisted ? "currentColor" : "none"}
-              aria-hidden="true">
-              <path
-                d="M20.8 8.7c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
+              aria-hidden="true"
+            />
           </Button>
         </div>
 

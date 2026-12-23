@@ -3,6 +3,7 @@ import {
   Nav,
   Container,
 } from "react-bootstrap";
+import { BookOpen } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { toggleTheme } from "../redux/themeSlice.js";
@@ -18,15 +19,7 @@ function Navbar({ cartCount }) {
       <Container>
         <BootstrapNavbar.Brand as={Link} to="/" className="booknest-brand">
           <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none">
-              <path
-                d="M12 6.5c-2.2-1.6-5.3-1.7-8-.7v12.7c2.8-1 5.8-.9 8 .7m0-12.7c2.2-1.6 5.3-1.7 8-.7v12.7c-2.8-1-5.8-.9-8 .7m0-12.7v12.7"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <BookOpen width="19" height="19" />
           </span>
           BookNest
         </BootstrapNavbar.Brand>
